@@ -137,7 +137,12 @@ MAILERS = {
     },
 }
 
+#Авторизация, модель и редиректы
 AUTH_USER_MODEL = 'account.User'
+LOGIN_REDIRECT_URL = 'shop:index'
+LOGOUT_REDIRECT_URL = 'shop:index'
+LOGIN_URL = 'account:login'
+
 
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'

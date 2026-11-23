@@ -8,7 +8,21 @@
     <title>Shop</title>
 </head>
 <body>
-    {% block content %}
-    {% endblock %}
+<div class="reeg">
+    {% if user.is_authenticated %}
+        <span>Привет, {{user.username}} </span>
+        <form action="{% url 'account:logout' %}" method="post">
+            {% csrf_token %}
+            <button type="submit">Выйти</button>
+        </form>
+    {% else %}
+        <a href="{% url 'account:login' %}">Войти</a>
+        <a href="{% url 'account:register' %}">Регистрация</a>
+    {% endif %}
+</div>
+
+{% block content %}
+
+{% endblock %}
 </body>
 </html>
