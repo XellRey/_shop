@@ -1,9 +1,15 @@
+from django.db.models import Q
 from django.shortcuts import render, get_object_or_404
-
 from shop.models import Category, Product
-
-
 # Create your views here.
+
+SORT_OPTIONS = {
+    'new': ('Сначала новые', 'created_at'),
+    'name': ('По названию', 'name'),
+    'price_down': ('Сначала дешевле', 'price'),
+    'price_up': ('Сначала дороже', '-price'),
+}
+DEFAULT_SORT = 'new'
 
 def index(request, category_slug=None):
     ''' Показывает список товаров которые в наличии.
@@ -19,10 +25,22 @@ def index(request, category_slug=None):
         category = get_object_or_404(Category, slug=category_slug)
         products = products.filter(category=category)
 
+    q = request.GET.get('q', '').strip()
+    if q:
+        products = products.filter(Q(name__icontains=q) | Q(description__icontains=q))
+
+    sort = request.GET.get('sort', DEFAULT_SORT)
+    if sort not in SORT_OPTIONS:
+        sort = DEFAULT_SORT
+
+    products = products.order_by(SORT_OPTIONS[sort][1], 'id')
     data = {
         'categories': categories,
         'products': products,
         'category': category,
+        'sort': sort,
+        'q': q,
+        'sort_choices': [(key, label) for key, (label, _) in SORT_OPTIONS.items()],
     }
     return render(request, 'shop/index.html', data)
 
