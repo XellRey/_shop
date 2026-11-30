@@ -1,0 +1,16 @@
+{% extends '_base.html' %}
+
+{% block content %}
+  <h1>Заказ №{{ order.id }} оформлен</h1>
+  <p>Спасибо! Статус: {{ order.get_status_display }}.</p>
+  <p>Доставка: {{ order.address }}</p>
+
+  <ul>
+    {% for item in order.items.all %}
+      <li>{{ item.product_name }} × {{ item.quantity }} — {{ item.get_cost|floatformat:2 }} ₽</li>
+    {% endfor %}
+  </ul>
+  <p class="cart-total">Итого: {{ order.get_total_cost|floatformat:2 }} ₽</p>
+
+  <p><a href="{% url 'shop:index' %}">Вернуться в каталог</a></p>
+{% endblock %}

@@ -48,6 +48,7 @@
     </table>
 
     <p class="cart-total">Итого: {{ cart.get_total_price|floatformat:2 }} ₽</p>
+    <p><a href="{% url 'orders:order_create' %}" class="button-link">Оформить заказ</a></p>
     <p><a href="{% url 'shop:index' %}">Продолжить покупки</a></p>
   {% else %}
     <p>Корзина пуста.</p>

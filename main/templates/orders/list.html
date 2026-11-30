@@ -1,0 +1,21 @@
+{% extends '_base.html' %}
+
+{% block content %}
+  <h1>Мои заказы</h1>
+
+  {% for order in orders %}
+    <section class="order">
+      <h2>Заказ №{{ order.id }} от {{ order.created_at|date:"d.m.Y H:i" }}</h2>
+      <p>Статус: {{ order.get_status_display }}</p>
+      <ul>
+        {% for item in order.items.all %}
+          <li>{{ item.product_name }} × {{ item.quantity }} — {{ item.get_cost|floatformat:2 }} ₽</li>
+        {% endfor %}
+      </ul>
+      <p class="cart-total">Итого: {{ order.get_total_cost|floatformat:2 }} ₽</p>
+    </section>
+  {% empty %}
+    <p>У вас пока нет заказов.</p>
+    <p><a href="{% url 'shop:index' %}">Перейти в каталог</a></p>
+  {% endfor %}
+{% endblock %}
