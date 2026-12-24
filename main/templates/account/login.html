@@ -1,12 +1,22 @@
 {% extends '_base.html' %}
-{% block content %}
-<h1>Вход</h1>
-<form method="post">
-  {% csrf_token %}
-  {{ form.as_p }}
-  <input type="hidden" name="next" value="{{ next }}">
-  <button type="submit">Войти</button>
-</form>
 
-<p>Нет аккаунта? <a href="{% url 'account:register' %}">Зарегистрируйтесь</a></p>
+{% block title %}Вход{% endblock %}
+
+{% block content %}
+  <div class="auth">
+    <h1>Вход</h1>
+    <p class="auth__lead">Войдите, чтобы смотреть заказы и оформлять покупки быстрее.</p>
+
+    <form method="post" class="auth-form">
+      {% csrf_token %}
+      {{ form.non_field_errors }}
+      {% for field in form %}
+        {% include 'account/_field.html' %}
+      {% endfor %}
+      <input type="hidden" name="next" value="{{ next }}">
+      <button type="submit">Войти</button>
+    </form>
+
+    <p class="auth__switch">Нет аккаунта? <a href="{% url 'account:register' %}">Зарегистрироваться</a></p>
+  </div>
 {% endblock %}

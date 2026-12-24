@@ -1,57 +1,63 @@
 {% extends '_base.html' %}
 
+{% block title %}Корзина{% endblock %}
+
 {% block content %}
   <h1>Корзина</h1>
 
   {% if cart|length %}
-    <table class="cart-table">
-      <thead>
-        <tr>
-          <th></th>
-          <th>Товар</th>
-          <th>Цена</th>
-          <th>Количество</th>
-          <th>Сумма</th>
-          <th></th>
-        </tr>
-      </thead>
-      <tbody>
+    <div class="cart">
+      <ul class="cart__list">
         {% for item in cart %}
           {% with product=item.product %}
-            <tr>
-              <td>
+            <li class="cart-item">
+              <a class="cart-item__photo" href="{% url 'shop:product' product.slug %}">
                 {% if product.image %}
                   <img src="{{ product.image.url }}" alt="{{ product.name }}">
+                {% else %}
+                  Нет фото
                 {% endif %}
-              </td>
-              <td><a href="{% url 'shop:product' product.slug %}">{{ product.name }}</a></td>
-              <td>{{ item.price|floatformat:2 }} ₽</td>
-              <td>
-                <form action="{% url 'cart:add' product.id %}" method="post">
-                  {% csrf_token %}
-                  <input type="number" name="quantity" value="{{ item.quantity }}" min="1" max="99">
-                  <input type="hidden" name="override" value="1">
-                  <button type="submit">Обновить</button>
-                </form>
-              </td>
-              <td>{{ item.total_price|floatformat:2 }} ₽</td>
-              <td>
-                <form action="{% url 'cart:remove' product.id %}" method="post">
-                  {% csrf_token %}
-                  <button type="submit">Убрать</button>
-                </form>
-              </td>
-            </tr>
+              </a>
+
+              <div class="cart-item__info">
+                <a class="cart-item__name" href="{% url 'shop:product' product.slug %}">{{ product.name }}</a>
+                <span class="cart-item__category">{{ product.category.name }}</span>
+                <span class="cart-item__price">{{ item.price|floatformat:2 }} ₽ за шт.</span>
+              </div>
+
+              <form class="cart-item__qty" action="{% url 'cart:add' product.id %}" method="post">
+                {% csrf_token %}
+                <input type="hidden" name="override" value="1">
+                <input type="number" name="quantity" value="{{ item.quantity }}" min="1" max="99"
+                       aria-label="Количество" onchange="this.form.submit()">
+                <noscript><button type="submit" class="button-secondary">Обновить</button></noscript>
+              </form>
+
+              <p class="cart-item__total">{{ item.total_price|floatformat:2 }} ₽</p>
+
+              <form class="cart-item__remove" action="{% url 'cart:remove' product.id %}" method="post">
+                {% csrf_token %}
+                <button type="submit" class="icon-button" aria-label="Убрать: {{ product.name }}">×</button>
+              </form>
+            </li>
           {% endwith %}
         {% endfor %}
-      </tbody>
-    </table>
+      </ul>
 
-    <p class="cart-total">Итого: {{ cart.get_total_price|floatformat:2 }} ₽</p>
-    <p><a href="{% url 'orders:order_create' %}" class="button-link">Оформить заказ</a></p>
-    <p><a href="{% url 'shop:index' %}">Продолжить покупки</a></p>
+      <aside class="cart-summary">
+        <h2>Ваш заказ</h2>
+        <dl>
+          <div><dt>Товаров</dt><dd>{{ cart|length }}</dd></div>
+          <div class="cart-summary__total"><dt>Итого</dt><dd>{{ cart.get_total_price|floatformat:2 }} ₽</dd></div>
+        </dl>
+        <a href="{% url 'orders:order_create' %}" class="button-link">Оформить заказ</a>
+        <a class="cart-summary__back" href="{% url 'shop:index' %}">Продолжить покупки</a>
+      </aside>
+    </div>
   {% else %}
-    <p>Корзина пуста.</p>
-    <p><a href="{% url 'shop:index' %}">Перейти в каталог</a></p>
+    <div class="empty">
+      <p>В корзине пока пусто.</p>
+      <a class="button-link" href="{% url 'shop:index' %}">Перейти в каталог</a>
+    </div>
   {% endif %}
 {% endblock %}

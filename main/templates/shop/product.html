@@ -1,30 +1,48 @@
 {% extends '_base.html' %}
 
-{% block content %}
-  <nav>
-    <a href="{% url 'shop:index' %}">Главная</a> /
-    <a href="{% url 'shop:category' product.category.slug %}">{{ product.category.name }}</a> /
-    <span>{{ product.name }}</span>
-  </nav>
-  <form action="{% url 'cart:add' product.id %}" method="post" class="add-to-cart">
-    {% csrf_token %}
-    <label for="quantity">Количество</label>
-    <input type="number" id="quantity" name="quantity" value="1" min="1" max="99">
-    <button type="submit">В корзину</button>
-  </form>
-  <div class="product_page">
-    <div class="product_page_image">
-      {% if product.image %}
-        <img src="{{ product.image.url }}" alt="{{ product.name }}" width="400">
-      {% else %}
-        <p>Нет фото</p>
-      {% endif %}
-    </div>
+{% block title %}{{ product.name }}{% endblock %}
 
-    <div class="product_page_info">
-      <h1>{{ product.name }}</h1>
-      <p class="price">{{ product.price }} ₽</p>
-      {{ product.description }}
+{% block content %}
+  <div class="narrow">
+    <nav class="breadcrumbs" aria-label="Путь по каталогу">
+      <a href="{% url 'shop:index' %}">Каталог</a>
+      <span aria-hidden="true">/</span>
+      <a href="{% url 'shop:category' product.category.slug %}">{{ product.category.name }}</a>
+      <span aria-hidden="true">/</span>
+      <span>{{ product.name }}</span>
+    </nav>
+
+    <div class="product-page">
+      <div class="product-page__image">
+        {% if product.image %}
+          <img src="{{ product.image.url }}" alt="{{ product.name }}">
+        {% else %}
+          <p>Нет фото</p>
+        {% endif %}
+      </div>
+
+      <div class="product-page__info">
+        <a class="chip" href="{% url 'shop:category' product.category.slug %}">{{ product.category.name }}</a>
+        <h1>{{ product.name }}</h1>
+
+        {% if product.description %}
+          <div class="product-page__description">{{ product.description|linebreaks }}</div>
+        {% endif %}
+
+        <div class="buy-box">
+          <div class="buy-box__top">
+            <p class="price">{{ product.price|floatformat:2 }} ₽</p>
+            <span class="stock">В наличии</span>
+          </div>
+
+          <form class="buy-box__form" action="{% url 'cart:add' product.id %}" method="post">
+            {% csrf_token %}
+            <label for="quantity">Количество</label>
+            <input type="number" id="quantity" name="quantity" value="1" min="1" max="99">
+            <button type="submit">В корзину</button>
+          </form>
+        </div>
+      </div>
     </div>
   </div>
 {% endblock %}

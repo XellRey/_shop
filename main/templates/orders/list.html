@@ -1,21 +1,55 @@
 {% extends '_base.html' %}
 
-{% block content %}
-  <h1>Мои заказы</h1>
+{% block title %}Мои заказы{% endblock %}
 
-  {% for order in orders %}
-    <section class="order">
-      <h2>Заказ №{{ order.id }} от {{ order.created_at|date:"d.m.Y H:i" }}</h2>
-      <p>Статус: {{ order.get_status_display }}</p>
-      <ul>
-        {% for item in order.items.all %}
-          <li>{{ item.product_name }} × {{ item.quantity }} — {{ item.get_cost|floatformat:2 }} ₽</li>
+{% block content %}
+  <div class="narrow">
+    <h1>Мои заказы</h1>
+
+    {% if orders %}
+      <div class="orders">
+        {% for order in orders %}
+          <article class="order">
+            <header class="order__head">
+              <div>
+                <h2>Заказ №{{ order.id }}</h2>
+                <p class="order__date">{{ order.created_at|date:"d.m.Y, H:i" }}</p>
+              </div>
+              {# класс статуса берётся из значения в базе: new, paid, shipped... #}
+              <span class="status status--{{ order.status }}">{{ order.get_status_display }}</span>
+            </header>
+
+            <ul class="order__items">
+              {% for item in order.items.all %}
+                <li>
+                  <span>{{ item.product_name }}</span>
+                  <span class="order__qty">× {{ item.quantity }}</span>
+                  <span class="order__cost">{{ item.get_cost|floatformat:2 }} ₽</span>
+                </li>
+              {% endfor %}
+            </ul>
+
+            <footer class="order__foot">
+              <div>
+                <p class="order__address">Доставка: {{ order.address }}</p>
+                {% if order.status == "CREATED" %}
+                  <form action="{% url 'orders:order_cancel' order.id %}" method="post"
+                        onsubmit="return confirm('Отменить заказ №{{ order.id }}?');">
+                    {% csrf_token %}
+                    <button type="submit" class="button-secondary">Отменить заказ</button>
+                  </form>
+                {% endif %}
+              </div>
+              <p class="order__total">Итого <strong>{{ order.get_total_cost|floatformat:2 }} ₽</strong></p>
+            </footer>
+          </article>
         {% endfor %}
-      </ul>
-      <p class="cart-total">Итого: {{ order.get_total_cost|floatformat:2 }} ₽</p>
-    </section>
-  {% empty %}
-    <p>У вас пока нет заказов.</p>
-    <p><a href="{% url 'shop:index' %}">Перейти в каталог</a></p>
-  {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty">
+        <p>У вас пока нет заказов.</p>
+        <a class="button-link" href="{% url 'shop:index' %}">Перейти в каталог</a>
+      </div>
+    {% endif %}
+  </div>
 {% endblock %}

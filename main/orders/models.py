@@ -2,6 +2,7 @@ from django.db import models
 from decimal import Decimal
 from django.conf import settings
 from shop.models import Product
+from django.utils import timezone
 # Create your models here.
 
 class Order(models.Model):
@@ -32,6 +33,14 @@ class Order(models.Model):
 
     def get_total_cost(self):
         return sum((item.get_cost() for item in self.items.all()), Decimal('0'))
+
+    def cancel(self):
+        cancel = Order.objects.filter(pk=self.pk, status=self.Status.CREATED).update(status=self.Status.CANCELED,
+                                                                                 updated_at=timezone.now())
+        if cancel:
+            self.status = self.Status.CANCELED
+        return bool(cancel)
+
 
 class OrderItem(models.Model):
     order = models.ForeignKey(Order, related_name='items', on_delete=models.CASCADE, verbose_name='заказ')

@@ -9,5 +9,5 @@ class UserAdmin(BaseUserAdmin):
         ('Дополнительно', {'fields': ('phone',)}),
     )
     add_fieldsets = BaseUserAdmin.add_fieldsets + (
-        ('Дополнительно', {'fields': ('email', 'phone')}),
+        ('Дополнительно', {'fields': ('email', 'phone', 'address')}),
     )

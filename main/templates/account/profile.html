@@ -1,0 +1,45 @@
+{% extends '_base.html' %}
+
+{% block title %}Профиль{% endblock %}
+
+{% block content %}
+  <div class="narrow">
+    <h1>Профиль</h1>
+
+    <div class="profile">
+      <aside class="profile-card">
+        <div class="profile-card__avatar">{{ user.username|first|upper }}</div>
+        <h2 class="profile-card__name">{{ user.username }}</h2>
+
+        <dl class="profile-card__stats">
+          <div><dt>В магазине с</dt><dd>{{ user.date_joined|date:"d.m.Y" }}</dd></div>
+          <div><dt>Заказов</dt><dd>{{ user.orders.count }}</dd></div>
+        </dl>
+
+        <nav class="profile-card__links">
+          <a href="{% url 'orders:order_list' %}">Мои заказы</a>
+          <a href="{% url 'account:password_change' %}">Сменить пароль</a>
+        </nav>
+      </aside>
+
+      <section class="profile-form">
+        <h2>Личные данные</h2>
+        <form method="post">
+          {% csrf_token %}
+          {{ form.non_field_errors }}
+          <div class="fields">
+            {% for field in form %}
+              <div class="field{% if field.name == 'address' %} field--wide{% endif %}">
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% if field.help_text %}<span class="helptext">{{ field.help_text }}</span>{% endif %}
+                {{ field.errors }}
+              </div>
+            {% endfor %}
+          </div>
+          <button type="submit">Сохранить изменения</button>
+        </form>
+      </section>
+    </div>
+  </div>
+{% endblock %}
