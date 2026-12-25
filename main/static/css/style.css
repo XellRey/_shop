@@ -15,6 +15,7 @@
   --muted: #9aa5a3;
 
   /* акценты */
+  --warning: #f0c04a;
   --accent: #9dd137;
   --accent-hover: #b3e456;
   --accent-line: rgb(157 209 55 / 0.45);
@@ -295,6 +296,10 @@ input[type="number"] {
   color: var(--danger);
 }
 
+.messages__item--warning {
+  border-color: var(--warning);
+}
+
 .empty {
   padding: var(--gap-lg) 0;
   text-align: center;
@@ -467,7 +472,22 @@ input[type="number"] {
   border-radius: var(--radius-panel);
   transition: border-color 0.2s;
 }
+.product--soldout .product__price {
+  background: var(--surface-2);
+  color: var(--muted);
+}
 
+.product__soldout {
+  position: absolute;
+  top: 0.75rem;
+  left: 0.75rem;
+  padding: 0.25rem 0.75rem;
+  background: rgb(0 0 0 / 0.72);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--text);
+  font-size: 0.85rem;
+}
 .product__link:hover .product__media {
   border-color: var(--accent-line);
 }
@@ -678,6 +698,27 @@ input[type="number"] {
   border-radius: 50%;
 }
 
+stock--low {
+  color: var(--warning);
+}
+
+.stock--low::before {
+  background: var(--warning);
+}
+
+.stock--out {
+  color: var(--danger);
+}
+
+.stock--out::before {
+  background: var(--danger);
+}
+
+.buy-box__soldout {
+  margin: 0;
+  color: var(--muted);
+}
+
 .buy-box__form {
   display: grid;
   grid-template-columns: auto 1fr;
@@ -776,6 +817,11 @@ input[type="number"] {
 .cart-item__category,
 .cart-item__price {
   color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.cart-item__warn {
+  color: var(--danger);
   font-size: 0.9rem;
 }
 

@@ -15,13 +15,21 @@ class Cart:
 
 
     def add(self, product, quantity=1, override_quantity=False):
-        product.id = str(product.id)
-        if product.id not in self.cart:
-            self.cart[product.id] = {'quantity': 0}
+        product_id = str(product.id)
+
+        if not product.available:
+            raise ValueError('Товар закончился')
+
+        current_quantity = self.cart.get(product_id, {'quantity': 0})['quantity']
+
         if override_quantity:
-            self.cart[product.id]['quantity'] = quantity
+            new_quantity = quantity
         else:
-            self.cart[product.id]['quantity'] += quantity
+            new_quantity = quantity + current_quantity
+
+        if new_quantity > product.stock_quantity:
+            raise ValueError(f'В наличии только {product.stock_quantity} шт.')
+        self.cart[product_id] = {'quantity': new_quantity}
         self.save()
 
     def remove(self, product):
@@ -44,7 +52,8 @@ class Cart:
         return sum([item['quantity'] for item in self.cart.values()])
 
     def __iter__(self):
-        products = Product.objects.filter(id__in=self.cart.keys(), available=True)
+        products = Product.objects.filter(id__in=self.cart.keys(), available=True,
+                                          stock_quantity__gt=0)
 
         for product in products:
             quantity = self.cart[str(product.id)]['quantity']

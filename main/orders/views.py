@@ -6,36 +6,99 @@ from cart.cart import Cart
 from orders.forms import OrderCreateForm
 from orders.models import OrderItem, Order
 from django.contrib import messages
+from django.core.exceptions import ValidationError
+from shop.models import Product
 
 # Create your views here.
 
 @login_required
-
 def order_create(request):
     cart = Cart(request)
     items = list(cart)
+
     if not items:
-        return redirect('cart:detail')
+        return redirect('cart:cart_detail')
 
     if request.method == 'POST':
         form = OrderCreateForm(request.POST)
+
         if form.is_valid():
-            with transaction.atomic():
-                order = form.save(commit=False)
-                order.user = request.user
-                order.save()
-                OrderItem.objects.bulk_create([
-                    OrderItem(
-                        order=order,
-                        product=item['product'],
-                        product_name=item['product'].name,
-                        price=item['price'],
-                        quantity=item['quantity'],
+            try:
+                with transaction.atomic():
+
+                    # Получаем ID всех товаров из корзины
+                    product_ids = [
+                        item['product'].id for item in items
+                    ]
+
+                    # Блокируем товары на время оформления заказа
+                    products = Product.objects.select_for_update().filter(
+                        id__in=product_ids
                     )
-                    for item in items
-                ])
-            cart.clear()
-            return redirect('orders:order_done', order_id=order.id)
+
+                    products_by_id = {
+                        product.id: product for product in products
+                    }
+
+                    # Повторно проверяем наличие каждого товара
+                    for item in items:
+                        product_id = item['product'].id
+                        quantity = item['quantity']
+
+                        product = products_by_id.get(product_id)
+
+                        if (
+                            product is None
+                            or not product.available
+                            or product.stock_quantity < quantity
+                        ):
+                            raise ValidationError(
+                                f'Недостаточно товара '
+                                f'"{item["product"].name}" на складе'
+                            )
+
+                    # Создаём заказ
+                    order = form.save(commit=False)
+                    order.user = request.user
+                    order.save()
+
+                    order_items = []
+
+                    for item in items:
+                        product = products_by_id[item['product'].id]
+                        quantity = item['quantity']
+
+                        # Списываем товар со склада
+                        product.stock_quantity -= quantity
+                        product.save(
+                            update_fields=['stock_quantity']
+                        )
+
+                        # Создаём позицию заказа
+                        order_items.append(
+                            OrderItem(
+                                order=order,
+                                product=product,
+                                product_name=product.name,
+                                price=product.price,
+                                quantity=quantity,
+                            )
+                        )
+
+                    OrderItem.objects.bulk_create(order_items)
+
+                # Очищаем корзину только после успешного оформления
+                cart.clear()
+
+                return redirect(
+                    'orders:order_done',
+                    order_id=order.id
+                )
+
+            except ValidationError as error:
+                messages.error(request, error.message)
+                return redirect('cart:cart_detail')
+
     else:
         form = OrderCreateForm(initial={
             'full_name': request.user.get_full_name(),
@@ -50,8 +113,8 @@ def order_create(request):
         'total': total,
         'items': items,
     }
-    return render(request, 'orders/create.html', data)
 
+    return render(request, 'orders/create.html', data)
 
 @login_required
 def order_done(request, order_id):

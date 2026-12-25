@@ -15,11 +15,11 @@ class Order(models.Model):
 
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL,
                              null=True, related_name='orders', verbose_name='Покупатель')
-    full_name = models.CharField(max_length=100, verbose_name='Фамилия, Имя')
-    phone = models.CharField(max_length=20)
+    full_name = models.CharField('ФИО', max_length=100)
+    phone = models.CharField('телефон', max_length=20)
     address = models.CharField('адресс доставки', max_length=255)
     comment = models.TextField('комментарий', blank=True)
-    status = models.CharField('статус',max_length=20, choices=Status.choices, default=Status.CREATED)
+    status = models.CharField('статус', max_length=20, choices=Status.choices, default=Status.CREATED)
     created_at = models.DateTimeField('создан', auto_now_add=True)
     updated_at = models.DateTimeField('обновлен',auto_now=True)
 

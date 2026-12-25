@@ -32,16 +32,26 @@
         <div class="buy-box">
           <div class="buy-box__top">
             <p class="price">{{ product.price|floatformat:2 }} ₽</p>
-            <span class="stock">В наличии</span>
+            {% if product.stock_quantity > 5 %}
+              <span class="stock">В наличии</span>
+            {% elif product.stock_quantity > 0 %}
+              <span class="stock stock--low">Осталось {{ product.stock_quantity }}</span>
+            {% else %}
+              <span class="stock stock--out">Нет в наличии</span>
+            {% endif %}
           </div>
 
-          <form class="buy-box__form" action="{% url 'cart:add' product.id %}" method="post">
-            {% csrf_token %}
-            <label for="quantity">Количество</label>
-            <input type="number" id="quantity" name="quantity" value="1" min="1" max="99">
-            <button type="submit">В корзину</button>
-          </form>
-        </div>
+          {% if product.stock_quantity > 0 %}
+            <form class="buy-box__form" action="{% url 'cart:add' product.id %}" method="post">
+              {% csrf_token %}
+              <label for="quantity">Количество</label>
+              <input type="number" id="quantity" name="quantity" value="1" min="1" max="{{ product.stock_quantity }}">
+              <button type="submit">В корзину</button>
+            </form>
+          {% else %}
+            <p class="buy-box__soldout">Товар закончился. Загляните позже.</p>
+          {% endif %}
+          </div>
       </div>
     </div>
   </div>

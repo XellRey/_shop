@@ -1,7 +1,6 @@
-from typing import override
-
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
+from django.contrib import messages
 
 from shop.models import Product
 
@@ -23,7 +22,13 @@ def cart_add(request, product_id):
     quantity = min(max(quantity, 1), MAX_QUANTITY)
 
     override = request.POST.get('override') == '1'
-    cart.add(product, quantity, override_quantity=override)
+
+    try:
+        cart.add(product, quantity, override_quantity=override)
+        messages.success(request, 'Товар добавлен в корзину')
+    except ValueError as error:
+        messages.error(request, str(error))
+
     return redirect('cart:cart_detail')
 
 @require_POST

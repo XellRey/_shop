@@ -23,6 +23,11 @@
                 <a class="cart-item__name" href="{% url 'shop:product' product.slug %}">{{ product.name }}</a>
                 <span class="cart-item__category">{{ product.category.name }}</span>
                 <span class="cart-item__price">{{ item.price|floatformat:2 }} ₽ за шт.</span>
+                {% if item.quantity > item.stock_quantity %}
+                  <span class="cart-item__warn">
+                    {% if item.stock_quantity %}В наличии только {{ item.stock_quantity }}{% else %}Нет в наличии{% endif %}
+                  </span>
+                {% endif %}
               </div>
 
               <form class="cart-item__qty" action="{% url 'cart:add' product.id %}" method="post">

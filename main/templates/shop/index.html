@@ -33,16 +33,17 @@
   {% if page_obj %}
     <div class="products">
       {% for product in page_obj %}
-        <article class="product">
-          <a class="product__link" href="{% url 'shop:product' product.slug %}">
-            <div class="product__media">
-              {% if product.image %}
-                <img src="{{ product.image.url }}" alt="{{ product.name }}">
-              {% else %}
-                <span class="product__placeholder">Нет фото</span>
-              {% endif %}
-              <span class="product__price">{{ product.price|floatformat:2 }} ₽</span>
-            </div>
+        <article class="product{% if not product.stock_quantity %} product--soldout{% endif %}">
+            <a class="product__link" href="{% url 'shop:product' product.slug %}">
+              <div class="product__media">
+                {% if product.image %}
+                  <img src="{{ product.image.url }}" alt="{{ product.name }}">
+                {% else %}
+                  <span class="product__placeholder">Нет фото</span>
+                {% endif %}
+                {% if not product.stock_quantity %}<span class="product__soldout">Нет в наличии</span>{% endif %}
+                <span class="product__price">{{ product.price|floatformat:2 }} ₽</span>
+              </div>
             <h3 class="product__name">{{ product.name }}</h3>
           </a>
           <p class="product__category">{{ product.category.name }}</p>

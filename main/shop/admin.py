@@ -9,8 +9,8 @@ class CategoryAdmin(admin.ModelAdmin):
 
 @admin.register(Product)
 class ProductAdmin(admin.ModelAdmin):
-    list_display = ['name', 'category', 'price', 'available', 'created_at']
+    list_display = ['name', 'category', 'price', 'available', 'created_at', 'stock_quantity']
     list_filter = ['category', 'available']
     prepopulated_fields = {'slug': ('name',)}
     search_fields = ['name', 'description']
-    list_editable = ['price', 'available']
+    list_editable = ['price', 'available', 'stock_quantity']
